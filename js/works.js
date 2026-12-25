@@ -60,12 +60,24 @@ const WORKS = {
                     alt: { vi: 'Hoa lớn đắp nổi màu trắng và vàng kim trên nền xám', en: 'Large flowers in white and gold relief on grey' } }
 };
 
-/* The order of the walk. Each row is one wall.
+/* The main page shows eight chosen paintings: chim-1 opens, then these rows.
+   Each row is one wall. To swap a painting, change its name here.
    hang: 'detail' = one work beside a close-up, 'pair' = two works,
          'wide-left' / 'wide-right' = landscape format, 'bleed' = edge to edge.
    detail: [x%, y%] is the point of the painting shown in the close-up. */
 const DARK_ROWS = [
-  { group: { id: 'chim', vi: 'Chim và ngựa', en: 'Birds and horses' }, hang: 'detail', works: ['chim-2'], detail: [62, 74] },
+  { hang: 'pair', works: ['chim-3', 'phu-nu-3'], beads: 'main-birds' },
+  { hang: 'wide-right', works: ['phu-nu-1'] },
+  { hang: 'detail', works: ['phu-nu-2'], detail: [84, 22], flip: true },
+  { hang: 'bleed', works: ['hoa-1'] }
+];
+const LIGHT_ROWS = [
+  { hang: 'pair', works: ['hoa-6', 'hoa-4'], beads: 'main-flowers' }
+];
+
+/* The page with every painting ("Tất cả tác phẩm"), from night into spring. */
+const ALL_DARK = [
+  { group: { id: 'chim', vi: 'Chim và ngựa', en: 'Birds and horses' }, hang: 'pair', works: ['chim-1', 'chim-2'], beads: 'all-birds' },
   { hang: 'pair', works: ['chim-3', 'ngua-1'] },
   { group: { id: 'phu-nu', vi: 'Phụ nữ', en: 'Women' }, hang: 'wide-right', works: ['phu-nu-1'] },
   { hang: 'detail', works: ['phu-nu-2'], detail: [84, 22], flip: true },
@@ -75,11 +87,12 @@ const DARK_ROWS = [
   { hang: 'wide-right', works: ['phong-canh-2'] },
   { group: { id: 'hoa', vi: 'Hoa', en: 'Flowers' }, hang: 'bleed', works: ['hoa-1'] }
 ];
-const LIGHT_ROWS = [
+const ALL_LIGHT = [
   { hang: 'pair', works: ['hoa-2', 'hoa-3'] },
   { hang: 'pair', works: ['hoa-4', 'hoa-5'] },
   { hang: 'detail', works: ['hoa-6'], detail: [46, 38] },
-  { hang: 'wide-left', works: ['hoa-7'] }
+  { hang: 'wide-left', works: ['hoa-7'] },
+  { hang: 'wide-right', works: ['hoa-8'] }
 ];
 
 /* Round close-ups, cut from the real paintings like beads.
@@ -88,11 +101,15 @@ const LIGHT_ROWS = [
 const RING = [['chim-1', 79, 12, 34], ['phu-nu-2', 90, 4, 64], ['hoa-8', 47, 36, 26], ['chim-3', 47, 71, 80], ['chim-1', 46, 68, 44], ['hoa-4', 63, 26, 30], ['phu-nu-2', 57, 12, 56], ['chim-2', 71, 78, 38], ['hoa-1', 54, 33, 70], ['chim-3', 45, 55, 28], ['phu-nu-2', 90, 83, 48], ['chim-2', 15, 84, 32]];
 const STRANDS = {
   end: [['hoa-8', 24, 30, 26], ['chim-3', 45, 55, 40], ['phu-nu-2', 57, 12, 60], ['chim-2', 71, 78, 92], ['chim-1', 46, 68, 150], ['phu-nu-3', 10, 82, 92], ['hoa-4', 63, 26, 60], ['chim-1', 11, 90, 40], ['chim-2', 15, 84, 26]],
+  more: [['chim-2', 71, 78, 96], ['ngua-1', 62, 63, 96], ['phu-nu-4', 18, 52, 96], ['phu-nu-5', 52, 91, 96], ['phu-nu-6', 48, 70, 96], ['phong-canh-1', 88, 25, 96], ['phong-canh-2', 62, 30, 96], ['hoa-2', 62, 47, 96], ['hoa-3', 45, 25, 96], ['hoa-5', 91, 91, 96], ['hoa-7', 25, 27, 96], ['hoa-8', 47, 36, 96]],
   show: [['hoa-8', 60, 50, 44], ['hoa-4', 63, 26, 84], ['chim-3', 47, 71, 56], ['chim-1', 46, 68, 118], ['phu-nu-2', 57, 12, 48]]
 };
-/* Beads scattered on the gallery walls. Key = first painting of the row.
+/* Beads scattered on the gallery walls. Key = "beads" of the row, or its first painting.
    [painting, x%, y%, size in vw, left%, top%] */
 const SCATTER = {
+  'main-birds': [['chim-3', 47, 71, 14, 34, 77], ['chim-3', 45, 55, 6, 50, 68], ['phu-nu-3', 80, 38, 8, 46, 9]],
+  'main-flowers': [['hoa-6', 58, 76, 12, 15, 86], ['hoa-6', 25, 66, 5, 31, 93], ['hoa-4', 14, 14, 8, 65, 7]],
+  'all-birds': [['chim-2', 15, 84, 11, 36, 72], ['chim-1', 46, 68, 7, 45, 40], ['chim-2', 24, 38, 5, 50, 60]],
   'chim-2': [['chim-2', 15, 84, 9, 43, 34], ['chim-2', 36, 15, 4, 53, 47], ['chim-2', 24, 38, 5.5, 45, 63]],
   'chim-3': [['chim-3', 47, 71, 15, 38, 74], ['chim-3', 45, 55, 6, 52, 66], ['ngua-1', 62, 63, 9, 45, 8], ['ngua-1', 90, 35, 4, 55, 20]],
   'phu-nu-1': [['phu-nu-1', 16, 58, 13, 8, 52], ['phu-nu-1', 85, 28, 6, 22, 42], ['phu-nu-1', 80, 68, 4, 20, 80]],
@@ -106,3 +123,35 @@ const SCATTER = {
   'hoa-6': [['hoa-6', 58, 76, 6.4, 50.5, 24], ['hoa-6', 25, 66, 3.6, 52.5, 52]],
   'hoa-7': [['hoa-7', 25, 27, 9, 87, 30], ['hoa-7', 78, 78, 5, 85, 58]]
 };
+
+/* Event photos in assets/news: [width, height] and descriptions */
+const PHOTOS = {
+  paintings: { px: [1600, 990],  vi: 'Hải Xuân đứng giữa năm bức tranh trên giá vẽ', en: 'Hải Xuân standing among five paintings on easels' },
+  talk:      { px: [1279, 908],  vi: 'Hải Xuân cầm micro giới thiệu bức tranh đôi chim', en: 'Hải Xuân with a microphone, presenting her painting of two birds' },
+  easels:    { px: [1430, 903],  vi: 'Bốn bức tranh của Hải Xuân trưng bày trên giá vẽ', en: 'Four paintings by Hải Xuân shown on easels' },
+  banner:    { px: [1390, 1176], vi: 'Hải Xuân tại sự kiện Business Network Global Leaders', en: 'Hải Xuân at the Business Network Global Leaders event' }
+};
+
+/* News. The first item is shown large with its photos; add new ones at the top.
+   title stays in Vietnamese because it is the headline of the article. */
+const NEWS = [
+  { date: '02/02/2026', source: 'thuonghieuvasacdep.net',
+    url: 'https://thuonghieuvasacdep.net/dau-an-tro-lai-tai-business-network-global-leaders-2025-1488.html',
+    title: 'Họa sĩ Hải Xuân: Dấu ấn trở lại tại Business Network Global Leaders 2025',
+    vi: 'Bài phỏng vấn về lần trở lại của chị với hội họa, về tranh đính hạt và dát vàng, và mong muốn đưa tác phẩm ra thị trường quốc tế.',
+    en: 'An interview about her return to painting, her beaded and gilded works, and her hope of taking them to an international audience.',
+    photos: ['paintings', 'talk', 'banner'] },
+  { date: '19/01/2025', source: 'Nhân Vật Đời Sống',
+    url: 'https://nhanvatdoisong.com/phong-van-a-hau-hoa-si-hai-xuan-18-nam-dong-hanh-cung-tre-em-va-hanh-trinh-mang-lai-gia-tri-qua-hoi-hoa/',
+    title: 'Phỏng vấn Á hậu, họa sĩ Hải Xuân: 18 năm đồng hành cùng trẻ em và hành trình mang lại giá trị qua hội họa',
+    vi: 'Chị kể về các lớp vẽ trực tuyến và kế hoạch trại hè nghệ thuật tại Ba Vì.',
+    en: 'She talks about her online drawing classes and plans for a summer art camp in Ba Vì.' },
+  { date: '13/01/2025', source: 'Người Đưa Tin',
+    url: 'https://www.nguoiduatin.vn/hoa-si-hai-xuan-con-duong-cua-mot-hoa-si-den-voi-san-dien-hoa-hau-doanh-nhan-chau-a-2024-204250113184916747.htm',
+    title: 'Họa sĩ Hải Xuân: Con đường của một họa sĩ đến với sàn diễn Hoa hậu Doanh nhân châu Á 2024',
+    vi: 'Từ giá vẽ đến danh hiệu Á hậu.', en: 'From the easel to a runner-up title.' },
+  { date: '29/08/2017', source: 'Dân Sinh',
+    url: 'https://dansinh.dantri.com.vn/dien-dan-dan-sinh/hoa-si-vu-hai-xuan-khoi-nguon-dam-me-va-su-sang-tao-cho-tre-20170829154500000.htm',
+    title: 'Họa sĩ Vũ Hải Xuân: Khơi nguồn đam mê và sự sáng tạo cho trẻ',
+    vi: 'Về dòng tranh đính hạt và việc dạy vẽ cho trẻ em.', en: 'On her beaded paintings and teaching children to draw.' }
+];

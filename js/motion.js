@@ -29,31 +29,31 @@ split(quote); quote.classList.add('lit');
 [...$('ring').children].forEach((b, i) => b.firstElementChild.style.setProperty('--n', i));
 
 for (const r of document.querySelectorAll('.roll')) [...r.querySelectorAll('h3, div p')].forEach(e => e.classList.add('rise'));
-for (const e of document.querySelectorAll('.prologue, .lede, .say p, .press li, .show-text p, .show-text .btn, .links, .groups a')) e.classList.add('rise');
-for (const g of [document.querySelectorAll('.groups a'), document.querySelectorAll('.press li')]) g.forEach((e, i) => e.style.setProperty('--late', i * .12 + 's'));
+for (const e of document.querySelectorAll('.prologue, .lede, .say p, .show-text p, .show-text .btn, .links, .groups a, .glass-text h3, .glass-text h3 + p, .glass-text dl div, .glass-text .btn, .news .words2')) e.classList.add('rise');
+for (const g of [document.querySelectorAll('.groups a')]) g.forEach((e, i) => e.style.setProperty('--late', i * .12 + 's'));
 
 /* ---------- play once when it comes into view ---------- */
 const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
-for (const e of document.querySelectorAll('h2, .year, .phone, .rise, .work, .close, .lens')) seen.observe(e);
+for (const e of document.querySelectorAll('h2, .year, .phone, .rise, .work, .close, .lens, .photos, .table')) seen.observe(e);
 document.querySelector('.style h2').classList.add('split');
 
 /* ---------- opening ---------- */
 const start = () => requestAnimationFrame(() => { measure(); root.classList.add('go'); setTimeout(() => root.classList.add('opened'), 2600); });
-Promise.race([Promise.all([$('portrait').decode().catch(() => {}), document.fonts.ready]), new Promise(r => setTimeout(r, 1800))]).then(start);
+Promise.race([Promise.all([$('portrait').decode().catch(() => {}), document.fonts.ready]), new Promise(r => setTimeout(r, 1800))]).then(() => root.classList.contains('gate') ? addEventListener('hx-enter', () => setTimeout(start, 250), { once: true }) : start());
 
 let mx = 0, my = 0, tx = 0, ty = 0, cx = -999, cy = -999;
 if (fine) addEventListener('pointermove', e => { cx = e.clientX; cy = e.clientY; tx = cx / innerWidth * 2 - 1; ty = cy / innerHeight * 2 - 1; }, { passive: true });
 const leaving = [document.querySelector('.soon'), document.querySelector('.intro-foot')];
 ticks.push((dt, t, y) => {
   for (const e of leaving) e.classList.toggle('leaving', y > innerHeight * .12);
-  if (y > innerHeight * 1.7 || Math.abs(tx - mx) + Math.abs(ty - my) < .002) return;
+  if (HX.all() || y > innerHeight * 1.7 || Math.abs(tx - mx) + Math.abs(ty - my) < .002) return;
   mx += (tx - mx) * .06; my += (ty - my) * .06;
   root.style.setProperty('--mx', mx.toFixed(3)); root.style.setProperty('--my', my.toFixed(3));
 });
 
 /* ---------- beads on the walls: float, turn, and roll away from the pointer ---------- */
 let beads = [];
-const findBeads = () => beads = [...document.querySelectorAll('.scatter i')].map((el, i) => {
+const findBeads = () => beads = [...document.querySelectorAll('.scatter i')].filter(e => e.offsetParent).map((el, i) => {
   const r = el.parentElement.getBoundingClientRect();
   return { el, x: el.offsetLeft + el.offsetWidth / 2 + r.left, y: el.offsetTop + el.offsetHeight / 2 + r.top + scrollY, r: el.offsetWidth / 2, s: .06 + (i % 4) * .045, ph: i * 1.7, dx: 0, dy: 0, vx: 0, vy: 0, z: 0 };
 });
@@ -109,23 +109,23 @@ if (fine) {
 }
 
 /* ---------- rings on the lotus pond ---------- */
-const pond = document.querySelector('.bleed .art');
-let drop = 0, lastDrop = 0;
-const ripple = (x, y) => {
-  if (calm.matches || pond.querySelectorAll('.ripple').length > 7) return;
-  const r = document.createElement('i');
-  r.className = 'ripple'; r.style.left = x + '%'; r.style.top = y + '%';
-  r.addEventListener('animationend', () => r.remove());
-  pond.append(r);
-};
-pond.addEventListener('pointermove', e => {
-  if (performance.now() - lastDrop < 260) return;
-  lastDrop = performance.now();
-  const r = pond.getBoundingClientRect(); ripple((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
-});
-let pondOn = false;
-new IntersectionObserver(e => pondOn = e[0].isIntersecting).observe(pond);
-ticks.push(dt => { if (pondOn && (drop -= dt) < 0) { drop = rnd(700, 1500); ripple(rnd(8, 92), rnd(20, 90)); } });
+for (const pond of document.querySelectorAll('.bleed .art')) {
+  let drop = 0, lastDrop = 0, on = false;
+  const ripple = (x, y) => {
+    if (calm.matches || pond.querySelectorAll('.ripple').length > 7) return;
+    const r = document.createElement('i');
+    r.className = 'ripple'; r.style.left = x + '%'; r.style.top = y + '%';
+    r.addEventListener('animationend', () => r.remove());
+    pond.append(r);
+  };
+  pond.addEventListener('pointermove', e => {
+    if (performance.now() - lastDrop < 260) return;
+    lastDrop = performance.now();
+    const r = pond.getBoundingClientRect(); ripple((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+  });
+  new IntersectionObserver(e => on = e[0].isIntersecting).observe(pond);
+  ticks.push(dt => { if (on && (drop -= dt) < 0) { drop = rnd(700, 1500); ripple(rnd(8, 92), rnd(20, 90)); } });
+}
 
 /* ---------- running exhibition line ---------- */
 const march = $('march').firstElementChild, line = document.querySelector('#showTitle');
@@ -174,6 +174,7 @@ ticks.push((dt, t, y, dy) => {
 const settle = () => { size(); measure(); fill(); findBeads(); };
 settle();
 addEventListener('resize', settle);
+addEventListener('hx-view', findBeads);
 addEventListener('load', settle);
 document.fonts.ready.then(settle);
 }

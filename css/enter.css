@@ -1,0 +1,28 @@
+/* loading and enter screen: a string of beads, one threaded on for each picture loaded */
+.enter{display:none}
+.gate{overflow:hidden}
+.gate .enter{position:fixed;inset:0;z-index:50;background:var(--wine);color:var(--pale);display:grid;place-content:center;justify-items:center;gap:3.4vh;padding:16vh 24px 4vh;text-align:center}
+.enter-name{font:400 clamp(64px,11vw,170px)/1 var(--display);letter-spacing:-.02em}
+.string{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.string svg{position:absolute;inset:0;width:100%;height:100%}
+.string path{fill:none;stroke:var(--pale);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.string i{position:absolute;border-radius:50%;background-repeat:no-repeat;translate:-50% -50%;scale:0;box-shadow:0 0 0 2px var(--wine);transition:scale .7s cubic-bezier(.3,1.7,.5,1),transform 1.1s cubic-bezier(.5,0,.9,.5),opacity .5s .6s}
+.string i.on{scale:1}
+.enter-name,.enter-acts,.enter .lang{position:relative}
+.enter-acts{display:flex;flex-direction:column;align-items:center;gap:10px}
+.enter .btn{background:var(--coral);color:var(--wine);min-width:260px;font-size:18px;padding:17px 30px}
+.enter .btn:hover{background:var(--pale)}
+.enter .btn:disabled{background:none;color:var(--pale);cursor:default}
+.enter .btn:disabled .ready,.enter .btn:not(:disabled) .waiting{display:none}
+#enterPct{display:inline-block;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.enter .line{font-size:16px;transition:opacity .4s}
+.enter .btn:disabled~.line{opacity:0;pointer-events:none}
+.enter .lang button{color:inherit}
+.enter .lang [aria-pressed=true]{background:var(--pale);color:var(--wine)}
+/* leaving: the string snaps, beads fall, the curtain lifts */
+.leaving-gate .enter{clip-path:inset(0 0 100% 0);transition:clip-path .9s .55s cubic-bezier(.7,0,.2,1)}
+.leaving-gate .string i{transform:translate(var(--fx),115vh) rotate(300deg)}
+.leaving-gate .string path,.leaving-gate .enter-acts,.leaving-gate .enter .lang{opacity:0;transition:opacity .25s}
+.leaving-gate .enter-name{opacity:0;transform:translateY(-30px);transition:opacity .5s,transform .7s}
+.calm.leaving-gate .enter{display:none}
+@media(max-width:600px){.gate .enter{padding-top:24vh}}

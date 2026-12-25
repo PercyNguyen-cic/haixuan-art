@@ -16,9 +16,9 @@ const picture = (id, sizes, eager) => {
   return `<img src="${src(id, '-m')}" srcset="${src(id, '-m')} ${mw}w, ${src(id)} ${w.px[0]}w" sizes="${sizes}" width="${w.px[0]}" height="${w.px[1]}"
     ${eager ? '' : 'loading="lazy"'} decoding="async" alt="${w.alt.vi}" data-alt-vi="${w.alt.vi}" data-alt-en="${w.alt.en}">`;
 };
-const figure = (id, sizes) => {
+const figure = (id, sizes, named) => {
   const w = WORKS[id];
-  return `<figure class="work" id="${id}" style="--ar:${w.px[0] / w.px[1]}">
+  return `<figure class="work" ${named ? `id="${id}"` : ''} style="--ar:${w.px[0] / w.px[1]}">
     <button type="button" class="art" data-open="${id}">${picture(id, sizes)}</button>
     <figcaption><strong>${both(w.vi, w.en)}</strong><span>${meta(w)}</span></figcaption></figure>`;
 };
@@ -26,15 +26,27 @@ const SIZES = {
   detail: '(max-width:820px) 92vw, 42vw', pair: '(max-width:820px) 88vw, 46vw',
   'wide-left': '(max-width:820px) 92vw, 80vw', 'wide-right': '(max-width:820px) 92vw, 80vw', bleed: '100vw'
 };
-const row = r => {
+const row = named => r => {
   const close = r.detail ? `<figure class="close"><div class="crop" data-crop="${r.works[0]}" data-x="${r.detail[0]}" data-y="${r.detail[1]}">
     <img src="${src(r.works[0])}" loading="lazy" decoding="async" alt=""></div><figcaption>${both('Chi tiết', 'Detail')}</figcaption></figure>` : '';
   return `<section class="row ${r.hang}${r.flip ? ' flip' : ''}" ${r.group ? `id="${r.group.id}"` : ''} data-wall="${WORKS[r.works[0]].wall}">
-    ${r.group ? `<h2>${both(r.group.vi, r.group.en)}</h2>` : ''}${r.works.map(id => figure(id, SIZES[r.hang])).join('')}${close}${SCATTER[r.works[0]] ? `<div class="scatter" data-scatter="${r.works[0]}" aria-hidden="true"></div>` : ''}</section>`;
+    ${r.group ? `<h2>${both(r.group.vi, r.group.en)}</h2>` : ''}${r.works.map(id => figure(id, SIZES[r.hang], named)).join('')}${close}${SCATTER[r.beads || r.works[0]] ? `<div class="scatter" data-scatter="${r.beads || r.works[0]}" aria-hidden="true"></div>` : ''}</section>`;
 };
-$('darkRows').innerHTML = DARK_ROWS.map(row).join('');
-$('lightRows').innerHTML = LIGHT_ROWS.map(row).join('');
+$('darkRows').innerHTML = DARK_ROWS.map(row(false)).join('');
+$('lightRows').innerHTML = LIGHT_ROWS.map(row(false)).join('');
+$('allDark').innerHTML = ALL_DARK.map(row(true)).join('');
+$('allLight').innerHTML = ALL_LIGHT.map(row(true)).join('');
 $('showArt').innerHTML = figure('hoa-8', '(max-width:820px) 100vw, 58vw');
+for (const b of document.querySelectorAll('.prop button')) b.innerHTML = picture(b.dataset.open, '30vw', true);
+
+/* ---------- news ---------- */
+const photo = n => { const f = PHOTOS[n]; return `<img class="p-${n}" src="assets/news/${n}.webp" width="${f.px[0]}" height="${f.px[1]}" loading="lazy" decoding="async" alt="${f.vi}" data-alt-vi="${f.vi}" data-alt-en="${f.en}">`; };
+$('newsList').innerHTML = NEWS.map((n, i) => `<article class="${i ? 'item' : 'lead'}">
+  ${n.photos ? `<div class="photos">${n.photos.map(photo).join('')}</div>` : ''}
+  <div class="words2"><p class="when">${n.date}, ${n.source}</p>
+  <h3 lang="vi"><a href="${n.url}">${n.title}</a></h3>
+  <p>${both(n.vi, n.en)}</p></div></article>`).join('');
+
 $('heroWork').innerHTML = picture('chim-1', '1000px');
 
 /* ---------- beads: round cuts from the paintings ---------- */
@@ -58,16 +70,23 @@ for (const el of document.querySelectorAll('[data-lens]')) {
 
 /* ---------- paintings that drift through the timeline ---------- */
 for (const el of document.querySelectorAll('.drift')) {
-  const id = el.dataset.art, w = WORKS[id];
+  const id = el.dataset.art, ph = el.dataset.photo;
+  if (ph) {
+    const [pw, phh] = PHOTOS[ph].px;
+    el.style.setProperty('--ar', pw / phh); el.classList.add('wide');
+    el.innerHTML = `<img src="assets/news/${ph}.webp" width="${pw}" height="${phh}" loading="lazy" decoding="async" alt="${PHOTOS[ph].vi}" data-alt-vi="${PHOTOS[ph].vi}" data-alt-en="${PHOTOS[ph].en}">`;
+    continue;
+  }
+  const w = WORKS[id];
   el.style.setProperty('--ar', w.px[0] / w.px[1]);
   if (w.px[0] > w.px[1]) el.classList.add('wide');
   el.innerHTML = `<img src="${src(id, '-m')}" srcset="${src(id, '-m')} ${Math.round(w.px[0] * 1000 / Math.max(...w.px))}w, ${src(id)} ${w.px[0]}w" sizes="(max-width:820px) 80vw, 30vw" width="${w.px[0]}" height="${w.px[1]}" loading="lazy" decoding="async" alt="">`;
 }
 
-const ORDER = ['chim-1', ...DARK_ROWS.flatMap(r => r.works), ...LIGHT_ROWS.flatMap(r => r.works), 'hoa-8'];
+const ORDER = [...ALL_DARK, ...ALL_LIGHT].flatMap(r => r.works);
 const count = { chim: 4, 'phu-nu': 6, 'phong-canh': 2, hoa: 8 };
 for (const k in count) count[k] = ORDER.filter(id => k === 'chim' ? /^(chim|ngua)/.test(id) : id.startsWith(k)).length;
-$('groups').innerHTML = DARK_ROWS.filter(r => r.group).map(r => `<a href="#${r.group.id}">${both(r.group.vi, r.group.en)}<sup>${count[r.group.id]}</sup></a>`).join('');
+$('groups').innerHTML = ALL_DARK.filter(r => r.group).map(r => `<a href="#${r.group.id}">${both(r.group.vi, r.group.en)}<sup>${count[r.group.id]}</sup></a>`).join('');
 
 if (EXHIBITION.title) $('showTitle').innerHTML = both(EXHIBITION.title.vi, EXHIBITION.title.en);
 if (EXHIBITION.dates || EXHIBITION.venue) {
@@ -75,12 +94,13 @@ if (EXHIBITION.dates || EXHIBITION.venue) {
 }
 
 /* ---------- language ---------- */
-const TITLES = { vi: 'Hải Xuân, họa sĩ', en: 'Hải Xuân, artist' };
+const TITLES = { vi: ['Hải Xuân, họa sĩ', 'Tất cả tác phẩm, Hải Xuân'], en: ['Hải Xuân, artist', 'All paintings, Hải Xuân'] };
+let everything = false; // true while the page with all paintings is open
 let lang = 'vi', shown = null;
 function setLang(l, announce) {
   lang = l;
   root.lang = l;
-  document.title = TITLES[l];
+  document.title = TITLES[l][+everything];
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === l);
   for (const i of document.querySelectorAll('[data-alt-vi]')) i.alt = i.getAttribute('data-alt-' + l);
   if (shown) $('vImg').alt = WORKS[shown].alt[l];
@@ -100,7 +120,7 @@ $('menu').addEventListener('click', e => e.target.closest('a') && menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
 /* ---------- scroll: wall colour, hero, close-ups ---------- */
-let halves = [], crops = [], drifts = [], hero = {}, intro = {}, words = [], rolls = [], contactTop = 0, vh = 0, lastW = 0;
+let halves = [], crops = [], drifts = [], hero = {}, intro = {}, words = [], rolls = [], life = [0, 0], contactTop = 0, vh = 0, lastW = 0;
 const top = el => el.getBoundingClientRect().top + scrollY;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = t => t * t * (3 - 2 * t);
@@ -108,16 +128,22 @@ const ease = t => t * t * (3 - 2 * t);
 function measure() {
   vh = innerHeight;
   if (innerWidth !== lastW) { lastW = innerWidth; drawBeads(); }
-  halves = [['--red', $('red')], ['--night', $('night')], ['--spring', $('spring')]].map(([name, el]) => ({
-    name, el, end: top(el) + el.offsetHeight,
-    stops: [...el.querySelectorAll('[data-wall]')].map(s => ({ y: top(s) + vh * (s.dataset.late || 0), c: s.dataset.wall }))
+  const view = everything ? $('all') : $('top'), has = s => view.querySelector(s);
+  halves = [['--night', '.night'], ['--spring', '.spring']].map(([name, q]) => ({
+    name, stops: [...has(q).querySelectorAll('[data-wall]')].map(s => ({ y: top(s) + vh * (s.dataset.late || 0), c: s.dataset.wall }))
   }));
   // below the pond the bar turns to spring colours
-  halves[1].end = top($('hoa')) + $('hoa').offsetHeight - 60;
-  contactTop = top($('lien-he'));
-  // the bar turns pale halfway through the fade from red to night
-  halves[0].end = top(document.querySelector('.strand')) + vh * .15 + 34;
+  halves[0].end = top(has('.bleed')) + has('.bleed').offsetHeight - 60;
+  contactTop = top(everything ? $('allEnd') : $('lien-he'));
+  life = everything ? [0, 0] : [top($('hanh-trinh')), top($('phong-cach'))];
   const small = innerWidth <= 820;
+  crops = [...view.querySelectorAll('.crop')].map(el => {
+    const p = WORKS[el.dataset.crop].px, img = el.firstElementChild, bw = el.clientWidth, bh = el.clientHeight;
+    const k = Math.max(1, bw / p[0] * 1.02, bh / p[1] * 1.3), W = p[0] * k, H = p[1] * k;
+    img.style.width = W + 'px'; img.style.height = H + 'px';
+    return { el, ox: 0, oy: 0, tx: 0, ty: 0, img, y: top(el), bh, x: clamp(W * el.dataset.x / 100 - bw / 2, 0, W - bw), cy: H * el.dataset.y / 100 - bh / 2, max: H - bh, maxx: W - bw };
+  });
+  if (everything) { drifts = []; rolls = []; words = []; intro = { run: -1 }; hero = null; return paint(); }
   drifts = [...document.querySelectorAll('.drift')].map(el => {
     if (small) el.style.transform = '';
     const box = small ? el : el.parentElement;
@@ -135,12 +161,6 @@ function measure() {
   hero = { w, h, W: w1 * big, H: h1 * big, big, run: $('hero').offsetHeight - vh, y: top($('hero')) };
   Object.assign($('heroWork').style, { width: hero.W + 'px', height: hero.H + 'px' });
 
-  crops = [...document.querySelectorAll('.crop')].map(el => {
-    const p = WORKS[el.dataset.crop].px, img = el.firstElementChild, bw = el.clientWidth, bh = el.clientHeight;
-    const k = Math.max(1, bw / p[0] * 1.02, bh / p[1] * 1.3), W = p[0] * k, H = p[1] * k;
-    img.style.width = W + 'px'; img.style.height = H + 'px';
-    return { el, ox: 0, oy: 0, tx: 0, ty: 0, img, y: top(el), bh, x: clamp(W * el.dataset.x / 100 - bw / 2, 0, W - bw), cy: H * el.dataset.y / 100 - bh / 2, max: H - bh, maxx: W - bw };
-  });
   paint();
 }
 
@@ -158,18 +178,19 @@ function paint() {
   const y = cur, mid = y + vh * .55;
   const walls = halves.map(h => wallAt(h, mid));
   halves.forEach((h, i) => root.style.setProperty(h.name, walls[i]));
-  const line = y + 34, zone = line > contactTop - 40 ? 3 : line > halves[1].end ? 2 : line > halves[0].end ? 1 : 0;
-  const opening = calm.matches ? line < $('intro').offsetHeight : y < intro.run - 4;
-  root.style.setProperty('--barwall', opening ? (calm.matches ? '#2b0712' : 'transparent') : zone === 3 ? '#14213d' : zone === 1 && y < hero.y ? walls[0] : walls[zone]);
-  root.style.setProperty('--barink', opening ? 'var(--pale)' : ['var(--wine)', 'var(--pale)', 'var(--sea)', 'var(--pale)'][zone]);
+  const line = y + 34, zone = line > contactTop - 40 ? 2 : line > halves[0].end ? 1 : 0;
+  const opening = !everything && (calm.matches ? line < $('intro').offsetHeight : y < intro.run - vh * .2);
+  root.style.setProperty('--barwall', opening ? (calm.matches ? '#2b0712' : 'transparent') : zone === 2 ? '#14213d' : walls[zone]);
+  root.style.setProperty('--barink', opening ? 'var(--pale)' : ['var(--pale)', 'var(--sea)', 'var(--pale)'][zone]);
   root.style.setProperty('--btnink', opening ? 'var(--wine)' : 'var(--barwall)');
   root.style.setProperty('--prog', (y / Math.max(1, root.scrollHeight - vh)).toFixed(4));
 
-  // opening: the red moon grows until it is the wall of the timeline
-  if (!calm.matches && y < intro.run + vh) {
-    const p = clamp(y / intro.run), e = ease(p);
+  // opening: the red moon grows, and night falls over it until it is the wall behind the paintings
+  if (!everything && !calm.matches && y < intro.run + vh) {
+    const p = clamp(y / intro.run), e = ease(clamp(p / .64));
     root.style.setProperty('--p', p.toFixed(4));
     $('moon').style.transform = `scale(${(1 + (intro.k - 1) * e).toFixed(4)})`;
+    $('moon').style.background = `color-mix(in oklab, #14213d ${(ease(clamp((p - .2) / .44)) * 100).toFixed(1)}%, #ef4e50)`;
   }
   // the text rolls a little slower than the page, so it keeps the paintings company
   for (const r of rolls) { const o = y + vh / 2 - r.y - r.h / 2; if (Math.abs(o) < r.h) r.el.style.transform = `translateY(${(o * .4).toFixed(1)}px)`; }
@@ -192,12 +213,14 @@ function paint() {
     d.el.style.transform = `translate(${(d.side * (1 - into) * (d.small ? 40 : 22)).toFixed(2)}vw,${(-out * 9).toFixed(2)}vh) rotate(${(d.side * ((1 - into) * 9 - out * 4)).toFixed(2)}deg) scale(${(.9 + into * .1 - out * .08).toFixed(3)})`;
   }
 
+  if (hero) {
   // hero: from the beads out to the whole painting
   const t = calm.matches ? 1 : ease(clamp((y - hero.y) / (hero.run * .82)));
   const k = Math.pow(1 / hero.big, t), W = hero.W * k, H = hero.H * k;
   const fx = clamp(hero.w / 2 - W * .52, Math.min(0, hero.w - W), 0), fy = clamp(hero.h / 2 - H * .7, Math.min(0, hero.h - H), 0);
   const cx = (hero.w - W) / 2, cy = (hero.h - H) / 2;
   $('heroWork').style.transform = `translate(${(fx + (cx - fx) * t - hero.w / 2).toFixed(1)}px,${(fy + (cy - fy) * t - hero.h / 2).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  }
 
   for (const c of crops) {
     const p = calm.matches ? 0 : clamp((c.y + c.bh / 2 - y - vh / 2) / vh, -1, 1);
@@ -299,13 +322,38 @@ $('vAsk').addEventListener('click', e => {
   $('askNone').hidden = true; $('askOne').hidden = false;
   opener = null;
   viewer.close();
-  $('lien-he').scrollIntoView();
+  if (location.hash === '#lien-he') $('lien-he').scrollIntoView(); else location.hash = '#lien-he';
 });
+
+/* ---------- the page with all paintings: #tat-ca, or #hoa-4 for one painting ---------- */
+let place = 0, clicked = 0; // back button: return to the same spot. A link: go where it says.
+addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) clicked = performance.now(); }, true);
+function route() {
+  const link = performance.now() - clicked < 1500; clicked = 0;
+  const h = decodeURIComponent(location.hash.slice(1)), el = h && document.getElementById(h);
+  const next = !!el && $('all').contains(el);
+  if (next === everything) return;
+  if (next && link) place = scrollY;
+  everything = next;
+  $('top').hidden = next; $('all').hidden = !next;
+  document.title = TITLES[lang][+next];
+  measure();
+  if (next && h !== 'tat-ca') el.scrollIntoView({ behavior: 'instant', block: WORKS[h] ? 'center' : 'start' });
+  else if (!next && link && el && el !== $('top')) el.scrollIntoView({ behavior: 'instant' });
+  else scrollTo({ top: next || link ? 0 : place, behavior: 'instant' });
+  cur = scrollY; paint();
+  dispatchEvent(new Event('hx-view'));
+}
+addEventListener('hashchange', route);
 
 let saved = new URLSearchParams(location.search).get('lang');
 try { saved = saved || localStorage.getItem('hx-lang'); } catch {}
 setLang(saved === 'en' ? 'en' : 'vi');
+route();
 
 // shared with motion.js
-window.HX = { ticks, calm, measure, crops: () => crops, zone: () => { const l = cur + vh * .5; return l > contactTop ? 'gold' : l > halves[1].end ? 'petal' : l > halves[0].end ? 'gold' : cur < intro.run ? 'gold' : 'none'; } };
+window.HX = { ticks, calm, measure, crops: () => crops, all: () => everything, zone: () => {
+  const l = cur + vh * .5;
+  return l > contactTop ? 'gold' : l > life[0] && l < life[1] ? 'none' : l > halves[0].end ? 'petal' : 'gold';
+} };
 }
