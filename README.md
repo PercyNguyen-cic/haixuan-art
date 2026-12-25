@@ -9,12 +9,14 @@ Pushing to `main` deploys to Neocities (`.github/workflows/deploy.yml`, needs th
 - **Titles, sizes, years, materials, wall colours, order of the paintings:** `js/works.js`
 - **Exhibition name, dates, venue:** the `EXHIBITION` block at the top of `js/works.js`. While it is `null`, the site says only "Triển lãm cá nhân 2027" and that details are coming.
 - **Bio, press, contact:** `index.html`. Each text is there twice, in `class="vi"` and `class="en"`.
-- **Pictures:** `assets/works/`. Each painting has three sizes: `name.webp` (long side up to 2000 px), `name-m.webp` (1000), `name-s.webp` (420).
+- **Pictures:** `assets/works/`. Each painting has two sizes: `name.webp` (long side up to 2000 px) and `name-m.webp` (1000), `name-s.webp` (420).
 
 Link straight to English with `?lang=en`.
 
 - **Biography timeline:** the `credits` section of `index.html`, one `<article class="era">` per period. `data-art` picks the paintings that drift past; they are there for mood and are not dated.
 - **Round close-ups:** `STRANDS` and `SCATTER` at the bottom of `js/works.js`.
+- **Animations:** `js/motion.js` and `css/motion.css`. Visitors can switch motion off in the footer, and it starts off for anyone whose device asks for less motion.
+- **Opening picture:** `assets/hai-xuan-cut.webp` is her photo with the room behind her removed. The beads around the moon are `RING` in `js/works.js`.
 - **Her red:** `#ef4e50`, set in `css/style.css`, on the sections in `index.html`, and on Hoa 8 in `js/works.js`.
 
 ## To confirm with Hải Xuân

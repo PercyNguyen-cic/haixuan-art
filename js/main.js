@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = { get matches() { return root.classList.contains('calm'); } };
 const both = (vi, en) => `<span class="vi">${vi}</span><span class="en" lang="en">${en}</span>`;
 const src = (id, s = '') => `assets/works/${id}${s}.webp`;
 
@@ -44,6 +44,8 @@ const bead = ([id, x, y, d], vw) => {
   return `background-image:url(${src(id, big ? '' : '-m')});background-size:${W}px ${H}px;background-position:${px / 2 - W * x / 100}px ${px / 2 - H * y / 100}px;width:${px}px;height:${px}px`;
 };
 function drawBeads() {
+  const n = RING.length * 2, small = innerWidth <= 820 ? .6 : Math.max(.8, innerWidth / 1440);
+  $('ring').innerHTML = [...RING, ...RING].map((b, i) => `<i style="--a:${360 / n * i}deg"><i style="${bead([b[0], b[1], b[2], b[3] * small])}"></i></i>`).join('');
   for (const el of document.querySelectorAll('[data-strand]'))
     el.innerHTML = STRANDS[el.dataset.strand].map(b => `<i style="${bead(b)}"></i>`).join('');
   for (const el of document.querySelectorAll('[data-scatter]'))
@@ -63,10 +65,6 @@ for (const el of document.querySelectorAll('.drift')) {
 }
 
 const ORDER = ['chim-1', ...DARK_ROWS.flatMap(r => r.works), ...LIGHT_ROWS.flatMap(r => r.works), 'hoa-8'];
-$('wall').innerHTML = ORDER.map(id => {
-  const w = WORKS[id];
-  return `<li style="--w:${w.size[0]}"><button type="button" data-open="${id}" data-name="${id}"><img src="${src(id, '-s')}" width="${w.px[0]}" height="${w.px[1]}" loading="lazy" decoding="async" alt=""></button></li>`;
-}).join('');
 const count = { chim: 4, 'phu-nu': 6, 'phong-canh': 2, hoa: 8 };
 for (const k in count) count[k] = ORDER.filter(id => k === 'chim' ? /^(chim|ngua)/.test(id) : id.startsWith(k)).length;
 $('groups').innerHTML = DARK_ROWS.filter(r => r.group).map(r => `<a href="#${r.group.id}">${both(r.group.vi, r.group.en)}<sup>${count[r.group.id]}</sup></a>`).join('');
@@ -85,13 +83,13 @@ function setLang(l, announce) {
   document.title = TITLES[l];
   for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', b.dataset.lang === l);
   for (const i of document.querySelectorAll('[data-alt-vi]')) i.alt = i.getAttribute('data-alt-' + l);
-  for (const b of document.querySelectorAll('[data-name]')) b.setAttribute('aria-label', WORKS[b.dataset.name][l]);
   if (shown) $('vImg').alt = WORKS[shown].alt[l];
   if (announce) $('say').textContent = l === 'vi' ? 'Trang đang hiển thị bằng tiếng Việt' : 'The page is now in English';
   measure();
 }
 for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => {
-  setLang(b.dataset.lang, true);
+  const go = () => setLang(b.dataset.lang, true);
+  document.startViewTransition && !calm.matches ? document.startViewTransition(go) : go();
   try { localStorage.setItem('hx-lang', lang); } catch {}
 });
 
@@ -102,7 +100,7 @@ $('menu').addEventListener('click', e => e.target.closest('a') && menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
 /* ---------- scroll: wall colour, hero, close-ups ---------- */
-let halves = [], crops = [], drifts = [], hero = {}, contactTop = 0, vh = 0, lastW = 0;
+let halves = [], crops = [], drifts = [], hero = {}, intro = {}, words = [], contactTop = 0, vh = 0, lastW = 0;
 const top = el => el.getBoundingClientRect().top + scrollY;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = t => t * t * (3 - 2 * t);
@@ -125,6 +123,10 @@ function measure() {
     return { el, small, a: small ? 0 : a, b: small ? 1 : b, y: top(box), h: box.offsetHeight, side: el.classList.contains('l') ? -1 : 1 };
   });
 
+  const st = $('intro').firstElementChild, mo = $('moon'), mx = mo.offsetLeft + mo.offsetWidth / 2, my = mo.offsetTop + mo.offsetHeight / 2;
+  intro = { run: $('intro').offsetHeight - vh, k: Math.hypot(Math.max(mx, st.clientWidth - mx), Math.max(my, vh - my)) / (mo.offsetWidth / 2) * 1.04 };
+  words = [...document.querySelectorAll('.lit .word')].filter(e => e.offsetParent).map((el, i, a) => ({ el, i, n: a.length, y: top(el.closest('.lit')), h: el.closest('.lit').offsetHeight }));
+
   const w = $('window').clientWidth, h = $('window').clientHeight, ar = WORKS['chim-1'].px[0] / WORKS['chim-1'].px[1];
   const h1 = h * .86, w1 = h1 * ar, big = Math.max(2.5, w / w1 * 1.12);
   hero = { w, h, W: w1 * big, H: h1 * big, big, run: $('hero').offsetHeight - vh, y: top($('hero')) };
@@ -134,7 +136,7 @@ function measure() {
     const p = WORKS[el.dataset.crop].px, img = el.firstElementChild, bw = el.clientWidth, bh = el.clientHeight;
     const k = Math.max(1, bw / p[0] * 1.02, bh / p[1] * 1.3), W = p[0] * k, H = p[1] * k;
     img.style.width = W + 'px'; img.style.height = H + 'px';
-    return { img, y: top(el), bh, x: clamp(W * el.dataset.x / 100 - bw / 2, 0, W - bw), cy: H * el.dataset.y / 100 - bh / 2, max: H - bh };
+    return { el, ox: 0, oy: 0, tx: 0, ty: 0, img, y: top(el), bh, x: clamp(W * el.dataset.x / 100 - bw / 2, 0, W - bw), cy: H * el.dataset.y / 100 - bh / 2, max: H - bh, maxx: W - bw };
   });
   paint();
 }
@@ -148,13 +150,25 @@ function wallAt(half, y) {
   return t >= 1 ? s[i].c : `color-mix(in oklab, ${s[i].c} ${(ease(t) * 100).toFixed(1)}%, ${s[i - 1].c})`;
 }
 
+let cur = scrollY;
 function paint() {
-  const y = scrollY, mid = y + vh * .55;
+  const y = cur, mid = y + vh * .55;
   const walls = halves.map(h => wallAt(h, mid));
   halves.forEach((h, i) => root.style.setProperty(h.name, walls[i]));
   const line = y + 34, zone = line > contactTop - 40 ? 3 : line > halves[1].end ? 2 : line > halves[0].end ? 1 : 0;
-  root.style.setProperty('--barwall', zone === 3 ? '#14213d' : zone === 1 && y < hero.y ? walls[0] : walls[zone]);
-  root.style.setProperty('--barink', ['var(--wine)', 'var(--pale)', 'var(--sea)', 'var(--pale)'][zone]);
+  const opening = calm.matches ? line < $('intro').offsetHeight : y < intro.run - 4;
+  root.style.setProperty('--barwall', opening ? (calm.matches ? '#2b0712' : 'transparent') : zone === 3 ? '#14213d' : zone === 1 && y < hero.y ? walls[0] : walls[zone]);
+  root.style.setProperty('--barink', opening ? 'var(--pale)' : ['var(--wine)', 'var(--pale)', 'var(--sea)', 'var(--pale)'][zone]);
+  root.style.setProperty('--btnink', opening ? 'var(--wine)' : 'var(--barwall)');
+  root.style.setProperty('--prog', (y / Math.max(1, root.scrollHeight - vh)).toFixed(4));
+
+  // opening: the red moon grows until it is the wall of the timeline
+  if (!calm.matches && y < intro.run + vh) {
+    const p = clamp(y / intro.run), e = ease(p);
+    root.style.setProperty('--p', p.toFixed(4));
+    $('moon').style.transform = `scale(${(1 + (intro.k - 1) * e).toFixed(4)})`;
+  }
+  for (const w of words) w.el.style.opacity = calm.matches ? 1 : (.16 + .84 * clamp((y + vh * .82 - w.y) / (vh * .5 + w.h) * 1.25 * w.n - w.i)).toFixed(2);
 
   // end credits: slide in from the side, rest beside the text, fade away
   for (const d of drifts) {
@@ -163,9 +177,8 @@ function paint() {
     const t = d.small ? clamp((y + vh - d.y) / (vh + d.h)) : clamp((y + vh * .8 - d.y) / (d.h + vh * .6));
     const p = clamp((t - d.a) / (d.b - d.a)), into = ease(clamp(p / edge)), out = ease(clamp((p - 1 + edge) / edge));
     d.el.style.opacity = (into * (1 - out)).toFixed(3);
-    d.el.style.transform = `translate(${(d.side * (1 - into) * (d.small ? 40 : 22)).toFixed(2)}vw,${(-out * 9).toFixed(2)}vh) scale(${(1 - out * .06).toFixed(3)})`;
+    d.el.style.transform = `translate(${(d.side * (1 - into) * (d.small ? 40 : 22)).toFixed(2)}vw,${(-out * 9).toFixed(2)}vh) rotate(${(d.side * ((1 - into) * 9 - out * 4)).toFixed(2)}deg) scale(${(.9 + into * .1 - out * .08).toFixed(3)})`;
   }
-  if (!calm.matches && y < vh * 1.2) $('portrait').style.transform = `scale(${(1.08 - .08 * clamp(y / vh)).toFixed(4)})`;
 
   // hero: from the beads out to the whole painting
   const t = calm.matches ? 1 : ease(clamp((y - hero.y) / (hero.run * .82)));
@@ -176,11 +189,24 @@ function paint() {
 
   for (const c of crops) {
     const p = calm.matches ? 0 : clamp((c.y + c.bh / 2 - y - vh / 2) / vh, -1, 1);
-    c.img.style.transform = `translate(${-c.x}px,${-clamp(c.cy + p * 130, 0, c.max)}px)`;
+    c.img.style.transform = `translate(${-clamp(c.x + c.ox, 0, c.maxx)}px,${-clamp(c.cy + p * 130 + c.oy, 0, c.max)}px)`;
   }
 }
-let queued = false;
-addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; paint(); }); } }, { passive: true });
+// one clock for everything that moves; the scroll position is eased a little
+const ticks = [];
+let last = 0, px = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(50, t - last || 16), y = scrollY; last = t;
+  const gap = y - cur;
+  cur = calm.matches || Math.abs(gap) < .4 ? y : cur + gap * (1 - Math.pow(.83, dt / 16.7));
+  let pan = false;
+  for (const c of crops) if (Math.abs(c.tx - c.ox) + Math.abs(c.ty - c.oy) > .3) { c.ox += (c.tx - c.ox) * .1; c.oy += (c.ty - c.oy) * .1; pan = true; }
+  if (cur !== px || pan) paint();
+  if (!calm.matches) for (const f of ticks) f(dt, t, cur, cur - px);
+  px = cur;
+}
+requestAnimationFrame(frame);
 addEventListener('resize', measure);
 addEventListener('load', measure);
 document.fonts?.ready.then(measure);
@@ -188,6 +214,20 @@ document.fonts?.ready.then(measure);
 /* ---------- viewer ---------- */
 const viewer = $('viewer'), pan = $('vPan'), img = $('vImg');
 let opener = null;
+// the painting flies from the wall into the viewer and back (where the browser can)
+const ready = i => Promise.race([i.decode().catch(() => {}), new Promise(r => setTimeout(r, 500))]);
+function fly(from, change, to) {
+  if (calm.matches || !document.startViewTransition) return change();
+  from.style.viewTransitionName = 'work';
+  let end;
+  const v = document.startViewTransition(async () => {
+    from.style.viewTransitionName = '';
+    await change();
+    end = to();
+    if (end) end.style.viewTransitionName = 'work';
+  });
+  v.finished.finally(() => { from.style.viewTransitionName = ''; if (end) end.style.viewTransitionName = ''; });
+}
 const isLight = c => { const n = parseInt(c.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 140; };
 function zoom(on, px = .5, py = .5) {
   pan.classList.toggle('zoomed', on);
@@ -207,18 +247,26 @@ function show(id) {
   viewer.style.setProperty('--vwall', w.wall);
   viewer.style.setProperty('--vink', isLight(w.wall) ? 'var(--sea)' : 'var(--pale)');
 }
-const step = d => show(ORDER[(ORDER.indexOf(shown) + d + ORDER.length) % ORDER.length]);
+const step = d => fly(img, async () => { next(d); await ready(img); }, () => img);
+const next = d => show(ORDER[(ORDER.indexOf(shown) + d + ORDER.length) % ORDER.length]);
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-open]');
   if (!b) return;
   opener = b;
-  show(b.dataset.open);
-  viewer.showModal();
-  $('vClose').focus({ focusVisible: false });
-  root.style.overflow = 'hidden';
+  const from = b.querySelector('img');
+  fly(from, async () => {
+    show(b.dataset.open);
+    viewer.showModal();
+    $('vClose').focus({ focusVisible: false });
+    root.style.overflow = 'hidden';
+    await ready(img);
+  }, () => img);
 });
 viewer.addEventListener('close', () => { root.style.overflow = ''; shown = null; opener?.focus({ preventScroll: true }); });
-$('vClose').addEventListener('click', () => viewer.close());
+$('vClose').addEventListener('click', () => {
+  const back = opener?.dataset.open === shown && opener.querySelector('img');
+  fly(img, () => viewer.close(), () => back);
+});
 $('vPrev').addEventListener('click', () => step(-1));
 $('vNext').addEventListener('click', () => step(1));
 $('vZoom').addEventListener('click', () => zoom(!pan.classList.contains('zoomed')));
@@ -245,4 +293,7 @@ $('vAsk').addEventListener('click', e => {
 let saved = new URLSearchParams(location.search).get('lang');
 try { saved = saved || localStorage.getItem('hx-lang'); } catch {}
 setLang(saved === 'en' ? 'en' : 'vi');
+
+// shared with motion.js
+window.HX = { ticks, calm, measure, crops: () => crops, zone: () => { const l = cur + vh * .5; return l > contactTop ? 'gold' : l > halves[1].end ? 'petal' : l > halves[0].end ? 'gold' : cur < intro.run ? 'gold' : 'none'; } };
 }

@@ -84,8 +84,9 @@ const LIGHT_ROWS = [
 
 /* Round close-ups, cut from the real paintings like beads.
    [painting, x%, y%, size]  where x and y pick the spot in the painting. */
+// around the red moon on the opening screen
+const RING = [['chim-1', 79, 12, 34], ['phu-nu-2', 90, 4, 64], ['hoa-8', 47, 36, 26], ['chim-3', 47, 71, 80], ['chim-1', 46, 68, 44], ['hoa-4', 63, 26, 30], ['phu-nu-2', 57, 12, 56], ['chim-2', 71, 78, 38], ['hoa-1', 54, 33, 70], ['chim-3', 45, 55, 28], ['phu-nu-2', 90, 83, 48], ['chim-2', 15, 84, 32]];
 const STRANDS = {
-  seam: [['chim-3', 47, 71, 118], ['chim-1', 79, 12, 46], ['phu-nu-2', 90, 4, 78], ['hoa-8', 47, 36, 34], ['chim-1', 46, 68, 58], ['phu-nu-2', 90, 83, 36]],
   end: [['hoa-8', 24, 30, 26], ['chim-3', 45, 55, 40], ['phu-nu-2', 57, 12, 60], ['chim-2', 71, 78, 92], ['chim-1', 46, 68, 150], ['phu-nu-3', 10, 82, 92], ['hoa-4', 63, 26, 60], ['chim-1', 11, 90, 40], ['chim-2', 15, 84, 26]],
   show: [['hoa-8', 60, 50, 44], ['hoa-4', 63, 26, 84], ['chim-3', 47, 71, 56], ['chim-1', 46, 68, 118], ['phu-nu-2', 57, 12, 48]]
 };
