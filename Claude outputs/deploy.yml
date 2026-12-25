@@ -1,0 +1,65 @@
+name: Deploy to Neocities
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+concurrency:
+  group: deploy-to-neocities
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Plain HTML site, nothing to compile. Only these files go online.
+      - name: Collect the site
+        run: |
+          mkdir dist
+          cp -r index.html css js assets dist/
+
+      # "cleanup: true" below deletes everything on the target site that is not
+      # in dist. Stop if the key belongs to a different site that already has
+      # content, so this can never overwrite the portfolio or Lori.
+      - name: Check the key is for this site
+        env:
+          NEOCITIES_API_TOKEN: ${{ secrets.NEOCITIES_API_TOKEN }}
+        run: |
+          if [ -z "$NEOCITIES_API_TOKEN" ]; then
+            echo "::error::Add the NEOCITIES_API_TOKEN secret in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          curl -fsS --retry 3 -H "Authorization: Bearer $NEOCITIES_API_TOKEN" https://neocities.org/api/list > list.json
+          files=$(jq '[.files[] | select(.is_directory | not)] | length' list.json)
+          ours=$(jq '[.files[] | select((.path | ltrimstr("/")) == "js/works.js")] | length' list.json)
+          if [ "$ours" -eq 0 ] && [ "$files" -gt 10 ]; then
+            echo "::error::This key belongs to a site that already holds $files other files. Use the key of the Hải Xuân site."
+            exit 1
+          fi
+
+      - name: Deploy to Neocities
+        id: deploy
+        continue-on-error: true
+        uses: bcomnes/deploy-to-neocities@v3
+        with:
+          api_key: ${{ secrets.NEOCITIES_API_TOKEN }}
+          dist_dir: dist
+          cleanup: true
+
+      # Neocities sometimes drops a large batch. Try once more after a pause;
+      # files that already uploaded are skipped, so the retry is quick.
+      - name: Wait before retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to Neocities (retry)
+        if: steps.deploy.outcome == 'failure'
+        uses: bcomnes/deploy-to-neocities@v3
+        with:
+          api_key: ${{ secrets.NEOCITIES_API_TOKEN }}
+          dist_dir: dist
+          cleanup: true

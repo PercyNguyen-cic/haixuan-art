@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hải Xuân, họa sĩ</title>
+<meta name="description" content="Tranh vẽ và tranh đính hạt của họa sĩ Hải Xuân, Hà Nội.">
+<meta property="og:title" content="Hải Xuân, họa sĩ">
+<meta property="og:description" content="Tranh vẽ và tranh đính hạt của họa sĩ Hải Xuân, Hà Nội.">
+<meta property="og:image" content="assets/share.jpg">
+<meta name="theme-color" content="#14213d">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Every text appears twice: class "vi" is Vietnamese, class "en" is English. Edit both. -->
+
+<a class="skip" href="#tac-pham"><span class="vi">Đến phần tác phẩm</span><span class="en" lang="en">Skip to the works</span></a>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top">Hải Xuân</a>
+  <nav id="menu" aria-label="Menu">
+    <a href="#tac-pham"><span class="vi">Tác phẩm</span><span class="en" lang="en">Works</span></a>
+    <a href="#trien-lam"><span class="vi">Triển lãm</span><span class="en" lang="en">Exhibition</span></a>
+    <a href="#hoa-si"><span class="vi">Họa sĩ</span><span class="en" lang="en">Artist</span></a>
+    <a href="#lien-he"><span class="vi">Hỏi mua tranh</span><span class="en" lang="en">Enquire</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Ngôn ngữ / Language">
+    <button type="button" data-lang="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true">VI</button>
+    <button type="button" data-lang="en" lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+  </div>
+  <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<p class="sr" aria-live="polite" id="say"></p>
+
+<main id="top">
+  <div class="night" id="night">
+
+    <section class="hero" id="hero" data-wall="#14213d">
+      <div class="stage">
+        <div class="words">
+          <h1><span>Hải</span> <span>Xuân</span></h1>
+          <p><span class="vi">Tranh vẽ và tranh đính hạt, Hà Nội</span><span class="en" lang="en">Paintings and beaded paintings, Hanoi</span></p>
+          <a class="line" href="#trien-lam"><span class="vi">Triển lãm mới sắp ra mắt</span><span class="en" lang="en">New exhibition coming soon</span></a>
+        </div>
+        <div class="window" id="window">
+          <button type="button" class="hang" id="heroWork" data-open="chim-1"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="index" id="tac-pham" data-wall="#14213d">
+      <h2><span class="vi">Tác phẩm</span><span class="en" lang="en">Works</span></h2>
+      <p class="lede">
+        <span class="vi">Hải là biển, Xuân là mùa xuân. Hai mươi bức tranh được treo theo đường đi ấy, từ xanh đêm đến sắc hoa.</span>
+        <span class="en" lang="en">Hải means sea and Xuân means spring. Twenty paintings hang along that path, from night blue into blossom.</span>
+      </p>
+      <ul class="wall" id="wall"></ul>
+      <nav class="groups" id="groups" aria-label="Nhóm tranh / Groups"></nav>
+    </section>
+
+    <div id="darkRows"></div>
+  </div>
+
+  <div class="spring" id="spring">
+    <div id="lightRows"></div>
+
+    <section class="show" id="trien-lam" data-wall="#f0b83a">
+      <div class="show-text">
+        <h2 id="showTitle"><span class="vi">Triển lãm sắp tới</span><span class="en" lang="en">Upcoming exhibition</span></h2>
+        <p id="showInfo">
+          <span class="vi">Hải Xuân đang chuẩn bị một triển lãm mới. Thời gian và địa điểm sẽ được công bố tại đây.</span>
+          <span class="en" lang="en">Hải Xuân is preparing a new exhibition. Dates and venue will be announced here.</span>
+        </p>
+        <a class="line" href="https://zalo.me/0932376683"><span class="vi">Nhắn Zalo để nhận tin</span><span class="en" lang="en">Message on Zalo for news</span></a>
+      </div>
+      <div class="show-art" id="showArt"></div>
+    </section>
+
+    <section class="artist" id="hoa-si" data-wall="#d3ebe0">
+      <img class="portrait" src="assets/hai-xuan-m.webp" srcset="assets/hai-xuan-m.webp 956w, assets/hai-xuan.webp 1912w" sizes="(max-width:800px) 100vw, 46vw" width="956" height="1000" loading="lazy"
+           alt="Họa sĩ Hải Xuân bên các tác phẩm của mình" data-alt-vi="Họa sĩ Hải Xuân bên các tác phẩm của mình" data-alt-en="Hải Xuân standing beside her paintings">
+      <div class="bio">
+        <h2><span class="vi">Họa sĩ</span><span class="en" lang="en">The artist</span></h2>
+        <div class="vi">
+          <p>Hải Xuân, tên đầy đủ Vũ Hải Xuân, là họa sĩ và cô giáo dạy vẽ tại Hà Nội. Chị tốt nghiệp Đại học Mỹ thuật Công nghiệp.</p>
+          <p>Từ năm 2009 chị làm tranh đính hạt. Hạt, đá và những mảng vàng nổi được gắn lên mặt tranh, nên bức tranh đổi ánh sáng khi người xem bước qua.</p>
+        </div>
+        <div class="en" lang="en">
+          <p>Hải Xuân, full name Vũ Hải Xuân, is a painter and art teacher in Hanoi. She graduated from the University of Industrial Fine Arts.</p>
+          <p>She has made beaded paintings since 2009. Beads, stones and raised gold are set onto the surface, so the light in a painting shifts as you walk past it.</p>
+        </div>
+      </div>
+      <blockquote>
+        <p><span class="vi">“Chính nghệ thuật đã giúp tôi tìm được sự tự tin…”</span><span class="en" lang="en">“It was art that helped me find the confidence…”</span></p>
+        <footer><span class="vi">Hải Xuân, báo Người Đưa Tin, 2025</span><span class="en" lang="en">Hải Xuân in Người Đưa Tin, 2025</span></footer>
+      </blockquote>
+      <div class="record">
+        <div>
+          <h3><span class="vi">Dấu mốc</span><span class="en" lang="en">Milestones</span></h3>
+          <dl>
+            <dt>2024</dt>
+            <dd><span class="vi">Á hậu, Hoa hậu Doanh nhân châu Á</span><span class="en" lang="en">Runner-up, Hoa hậu Doanh nhân châu Á (a pageant for Asian businesswomen)</span></dd>
+            <dt>2009</dt>
+            <dd><span class="vi">Ra mắt dòng tranh đính hạt, được chuyên trang Dân Sinh gọi là dòng đầu tiên của Việt Nam</span><span class="en" lang="en">Launches her beaded paintings, described by Dân Sinh as the first of their kind in Vietnam</span></dd>
+            <dt>2004</dt>
+            <dd><span class="vi">Triển lãm cá nhân “Khoảnh khắc yên lặng”, Đại sứ quán Thụy Điển tài trợ</span><span class="en" lang="en">Solo exhibition “Khoảnh khắc yên lặng” (Moments of Stillness), sponsored by the Embassy of Sweden</span></dd>
+          </dl>
+        </div>
+        <div>
+          <h3><span class="vi">Báo chí</span><span class="en" lang="en">Press</span></h3>
+          <ul>
+            <li><a href="https://www.nguoiduatin.vn/hoa-si-hai-xuan-con-duong-cua-mot-hoa-si-den-voi-san-dien-hoa-hau-doanh-nhan-chau-a-2024-204250113184916747.htm" lang="vi">Con đường của một họa sĩ đến với sàn diễn Hoa hậu Doanh nhân châu Á 2024</a><small>Người Đưa Tin, 13/01/2025</small></li>
+            <li><a href="https://dansinh.dantri.com.vn/dien-dan-dan-sinh/hoa-si-vu-hai-xuan-khoi-nguon-dam-me-va-su-sang-tao-cho-tre-20170829154500000.htm" lang="vi">Họa sĩ Vũ Hải Xuân: Khơi nguồn đam mê và sự sáng tạo cho trẻ</a><small>Dân Sinh, 29/08/2017</small></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="contact" id="lien-he">
+    <h2><span class="vi">Hỏi mua tranh</span><span class="en" lang="en">Enquire about a painting</span></h2>
+    <p class="lede">
+      <span id="askNone"><span class="vi">Gọi hoặc nhắn Zalo cho Hải Xuân, kèm tên bức tranh bạn thích.</span><span class="en" lang="en">Call Hải Xuân or message her on Zalo with the name of the painting you like.</span></span>
+      <span id="askOne" hidden><span class="vi">Bức bạn đang hỏi là <b data-ask="vi"></b>. Gọi hoặc nhắn Zalo cho Hải Xuân và cho biết tên tranh.</span><span class="en" lang="en">You are asking about <b data-ask="en"></b>. Call or message Hải Xuân on Zalo and mention its name.</span></span>
+    </p>
+    <a class="phone" href="tel:+84932376683">0932 376 683</a>
+    <ul class="links">
+      <li><a class="line" href="https://zalo.me/0932376683">Zalo</a></li>
+      <li><a class="line" href="https://www.facebook.com/HoasyHaixuan/">Facebook</a></li>
+      <li><a class="line" href="https://www.tiktok.com/@coach_dayvehaixuan">TikTok</a></li>
+    </ul>
+    <footer>
+      <p>© Hải Xuân. <span class="vi">Mọi tác phẩm thuộc bản quyền của họa sĩ.</span><span class="en" lang="en">All works are the copyright of the artist.</span></p>
+      <a href="#top"><span class="vi">Về đầu trang</span><span class="en" lang="en">Back to top</span></a>
+    </footer>
+  </section>
+</main>
+
+<dialog class="viewer" id="viewer" aria-labelledby="vTitle">
+  <div class="v-pan" id="vPan" tabindex="0"><img id="vImg" alt=""></div>
+  <div class="v-bar">
+    <p><strong id="vTitle"></strong> <span id="vMeta"></span></p>
+    <div>
+      <a class="line" id="vAsk" href="#lien-he"><span class="vi">Hỏi về bức này</span><span class="en" lang="en">Ask about this work</span></a>
+      <button type="button" id="vZoom" aria-pressed="false"><span class="vi">Phóng to</span><span class="en" lang="en">Zoom</span></button>
+      <button type="button" id="vPrev"><span class="vi">Trước</span><span class="en" lang="en">Previous</span></button>
+      <button type="button" id="vNext"><span class="vi">Sau</span><span class="en" lang="en">Next</span></button>
+      <button type="button" id="vClose"><span class="vi">Đóng</span><span class="en" lang="en">Close</span></button>
+    </div>
+  </div>
+</dialog>
+
+<noscript><style>.night{background:#14213d}.spring{background:#d3ebe0}</style></noscript>
+<script src="js/works.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
