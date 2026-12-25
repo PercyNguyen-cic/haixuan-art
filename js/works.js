@@ -8,7 +8,7 @@
    ------------------------------------------------------------------ */
 
 const EXHIBITION = {
-  // Leave these as null and the site says "coming soon".
+  // While these are null the site says "Solo exhibition 2027" and that details are coming.
   // Fill in dates and venue and they appear in their place.
   title: null,   // e.g. { vi: 'Tên triển lãm', en: 'Exhibition name' }
   dates: null,   // e.g. { vi: '1–15 tháng 3, 2027', en: '1–15 March 2027' }
@@ -56,7 +56,7 @@ const WORKS = {
                     alt: { vi: 'Cành hoa hồng và cam trên nền xanh ngọc', en: 'A branch of pink and orange blossom on turquoise' } },
   'hoa-7':        { vi: 'Hoa 7',        en: 'Flower 7',    size: [90, 60],  px: [1517, 1037], wall: '#f8cfb2',
                     alt: { vi: 'Đức Phật ngồi trên lá sen giữa hồ lúc bình minh', en: 'The Buddha seated on a lotus leaf on a lake at sunrise' } },
-  'hoa-8':        { vi: 'Hoa 8',        en: 'Flower 8',    size: [90, 60],  px: [2000, 1320], wall: '#f0b83a', year: 2025,
+  'hoa-8':        { vi: 'Hoa 8',        en: 'Flower 8',    size: [90, 60],  px: [2000, 1320], wall: '#ef4e50', year: 2025,
                     alt: { vi: 'Hoa lớn đắp nổi màu trắng và vàng kim trên nền xám', en: 'Large flowers in white and gold relief on grey' } }
 };
 
@@ -81,3 +81,27 @@ const LIGHT_ROWS = [
   { hang: 'detail', works: ['hoa-6'], detail: [46, 38] },
   { hang: 'wide-left', works: ['hoa-7'] }
 ];
+
+/* Round close-ups, cut from the real paintings like beads.
+   [painting, x%, y%, size]  where x and y pick the spot in the painting. */
+const STRANDS = {
+  seam: [['chim-3', 47, 71, 118], ['chim-1', 79, 12, 46], ['phu-nu-2', 90, 4, 78], ['hoa-8', 47, 36, 34], ['chim-1', 46, 68, 58], ['phu-nu-2', 90, 83, 36]],
+  end: [['hoa-8', 24, 30, 26], ['chim-3', 45, 55, 40], ['phu-nu-2', 57, 12, 60], ['chim-2', 71, 78, 92], ['chim-1', 46, 68, 150], ['phu-nu-3', 10, 82, 92], ['hoa-4', 63, 26, 60], ['chim-1', 11, 90, 40], ['chim-2', 15, 84, 26]],
+  show: [['hoa-8', 60, 50, 44], ['hoa-4', 63, 26, 84], ['chim-3', 47, 71, 56], ['chim-1', 46, 68, 118], ['phu-nu-2', 57, 12, 48]]
+};
+/* Beads scattered on the gallery walls. Key = first painting of the row.
+   [painting, x%, y%, size in vw, left%, top%] */
+const SCATTER = {
+  'chim-2': [['chim-2', 15, 84, 9, 43, 34], ['chim-2', 36, 15, 4, 53, 47], ['chim-2', 24, 38, 5.5, 45, 63]],
+  'chim-3': [['chim-3', 47, 71, 15, 38, 74], ['chim-3', 45, 55, 6, 52, 66], ['ngua-1', 62, 63, 9, 45, 8], ['ngua-1', 90, 35, 4, 55, 20]],
+  'phu-nu-1': [['phu-nu-1', 16, 58, 13, 8, 52], ['phu-nu-1', 85, 28, 6, 22, 42], ['phu-nu-1', 80, 68, 4, 20, 80]],
+  'phu-nu-2': [['phu-nu-2', 57, 12, 10, 45, 58], ['phu-nu-2', 90, 83, 5, 47, 20]],
+  'phu-nu-3': [['phu-nu-3', 10, 82, 14, 14, 87], ['phu-nu-3', 80, 38, 6, 31, 93], ['phu-nu-4', 18, 52, 5, 61, 9]],
+  'phu-nu-5': [['phu-nu-6', 48, 70, 12, 18, 86], ['phu-nu-5', 52, 91, 6, 34, 93], ['phu-nu-6', 60, 34, 5, 72, 9]],
+  'phong-canh-1': [['phong-canh-1', 24, 82, 9, 86, 40], ['phong-canh-1', 88, 25, 4.5, 84, 60]],
+  'phong-canh-2': [['phong-canh-2', 62, 30, 10, 5, 42], ['phong-canh-2', 35, 28, 5, 13, 64]],
+  'hoa-2': [['hoa-2', 22, 80, 11, 24, 87], ['hoa-2', 62, 47, 6, 40, 92], ['hoa-3', 90, 28, 6, 66, 9]],
+  'hoa-4': [['hoa-4', 14, 14, 14, 16, 86], ['hoa-4', 13, 66, 6, 34, 92], ['hoa-5', 91, 91, 7, 67, 8]],
+  'hoa-6': [['hoa-6', 58, 76, 6.4, 50.5, 24], ['hoa-6', 25, 66, 3.6, 52.5, 52]],
+  'hoa-7': [['hoa-7', 25, 27, 9, 87, 30], ['hoa-7', 78, 78, 5, 85, 58]]
+};

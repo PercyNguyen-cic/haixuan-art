@@ -30,12 +30,37 @@ const row = r => {
   const close = r.detail ? `<figure class="close"><div class="crop" data-crop="${r.works[0]}" data-x="${r.detail[0]}" data-y="${r.detail[1]}">
     <img src="${src(r.works[0])}" loading="lazy" decoding="async" alt=""></div><figcaption>${both('Chi tiết', 'Detail')}</figcaption></figure>` : '';
   return `<section class="row ${r.hang}${r.flip ? ' flip' : ''}" ${r.group ? `id="${r.group.id}"` : ''} data-wall="${WORKS[r.works[0]].wall}">
-    ${r.group ? `<h2>${both(r.group.vi, r.group.en)}</h2>` : ''}${r.works.map(id => figure(id, SIZES[r.hang])).join('')}${close}</section>`;
+    ${r.group ? `<h2>${both(r.group.vi, r.group.en)}</h2>` : ''}${r.works.map(id => figure(id, SIZES[r.hang])).join('')}${close}${SCATTER[r.works[0]] ? `<div class="scatter" data-scatter="${r.works[0]}" aria-hidden="true"></div>` : ''}</section>`;
 };
 $('darkRows').innerHTML = DARK_ROWS.map(row).join('');
 $('lightRows').innerHTML = LIGHT_ROWS.map(row).join('');
 $('showArt').innerHTML = figure('hoa-8', '(max-width:820px) 100vw, 58vw');
-$('heroWork').innerHTML = picture('chim-1', '1000px', true);
+$('heroWork').innerHTML = picture('chim-1', '1000px');
+
+/* ---------- beads: round cuts from the paintings ---------- */
+const bead = ([id, x, y, d], vw) => {
+  const px = vw ? d * innerWidth / 100 : d, big = px > 110 || devicePixelRatio > 1.4 && px > 55;
+  const k = Math.min(1, 1000 / Math.max(...WORKS[id].px)), [W, H] = WORKS[id].px.map(n => n * (big ? .72 : k * .9));
+  return `background-image:url(${src(id, big ? '' : '-m')});background-size:${W}px ${H}px;background-position:${px / 2 - W * x / 100}px ${px / 2 - H * y / 100}px;width:${px}px;height:${px}px`;
+};
+function drawBeads() {
+  for (const el of document.querySelectorAll('[data-strand]'))
+    el.innerHTML = STRANDS[el.dataset.strand].map(b => `<i style="${bead(b)}"></i>`).join('');
+  for (const el of document.querySelectorAll('[data-scatter]'))
+    el.innerHTML = SCATTER[el.dataset.scatter].map(b => `<i style="${bead(b, true)};left:${b[4]}%;top:${b[5]}%"></i>`).join('');
+}
+for (const el of document.querySelectorAll('[data-lens]')) {
+  const [id, x, y] = el.dataset.lens.split(',');
+  el.firstElementChild.outerHTML = `<div class="crop" data-crop="${id}" data-x="${x}" data-y="${y}"><img src="${src(id)}" loading="lazy" decoding="async" alt=""></div>`;
+}
+
+/* ---------- paintings that drift through the timeline ---------- */
+for (const el of document.querySelectorAll('.drift')) {
+  const id = el.dataset.art, w = WORKS[id];
+  el.style.setProperty('--ar', w.px[0] / w.px[1]);
+  if (w.px[0] > w.px[1]) el.classList.add('wide');
+  el.innerHTML = `<img src="${src(id, '-m')}" srcset="${src(id, '-m')} ${Math.round(w.px[0] * 1000 / Math.max(...w.px))}w, ${src(id)} ${w.px[0]}w" sizes="(max-width:820px) 80vw, 30vw" width="${w.px[0]}" height="${w.px[1]}" loading="lazy" decoding="async" alt="">`;
+}
 
 const ORDER = ['chim-1', ...DARK_ROWS.flatMap(r => r.works), ...LIGHT_ROWS.flatMap(r => r.works), 'hoa-8'];
 $('wall').innerHTML = ORDER.map(id => {
@@ -77,20 +102,28 @@ $('menu').addEventListener('click', e => e.target.closest('a') && menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
 /* ---------- scroll: wall colour, hero, close-ups ---------- */
-let halves = [], crops = [], hero = {}, contactTop = 0, vh = 0;
+let halves = [], crops = [], drifts = [], hero = {}, contactTop = 0, vh = 0, lastW = 0;
 const top = el => el.getBoundingClientRect().top + scrollY;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = t => t * t * (3 - 2 * t);
 
 function measure() {
   vh = innerHeight;
-  halves = [['--night', $('night')], ['--spring', $('spring')]].map(([name, el]) => ({
+  if (innerWidth !== lastW) { lastW = innerWidth; drawBeads(); }
+  halves = [['--red', $('red')], ['--night', $('night')], ['--spring', $('spring')]].map(([name, el]) => ({
     name, el, end: top(el) + el.offsetHeight,
-    stops: [...el.querySelectorAll('[data-wall]')].map(s => ({ y: top(s), c: s.dataset.wall }))
+    stops: [...el.querySelectorAll('[data-wall]')].map(s => ({ y: top(s) + vh * (s.dataset.late || 0), c: s.dataset.wall }))
   }));
   // below the pond the bar turns to spring colours
-  halves[0].end = top($('hoa')) + $('hoa').offsetHeight - 60;
+  halves[1].end = top($('hoa')) + $('hoa').offsetHeight - 60;
   contactTop = top($('lien-he'));
+  // the bar turns pale halfway through the fade from red to night
+  halves[0].end = top(document.querySelector('.strand')) + vh * .15 + 34;
+  const small = innerWidth <= 820;
+  drifts = [...document.querySelectorAll('.drift')].map(el => {
+    const box = small ? el : el.parentElement, [a, b] = el.dataset.show.split(',').map(Number);
+    return { el, small, a: small ? 0 : a, b: small ? 1 : b, y: top(box), h: box.offsetHeight, side: el.classList.contains('l') ? -1 : 1 };
+  });
 
   const w = $('window').clientWidth, h = $('window').clientHeight, ar = WORKS['chim-1'].px[0] / WORKS['chim-1'].px[1];
   const h1 = h * .86, w1 = h1 * ar, big = Math.max(2.5, w / w1 * 1.12);
@@ -119,9 +152,20 @@ function paint() {
   const y = scrollY, mid = y + vh * .55;
   const walls = halves.map(h => wallAt(h, mid));
   halves.forEach((h, i) => root.style.setProperty(h.name, walls[i]));
-  const line = y + 34, zone = line > contactTop - 40 ? 2 : line > halves[0].end ? 1 : 0;
-  root.style.setProperty('--barwall', zone === 2 ? '#14213d' : walls[zone]);
-  root.style.setProperty('--barink', zone === 1 ? 'var(--sea)' : 'var(--pale)');
+  const line = y + 34, zone = line > contactTop - 40 ? 3 : line > halves[1].end ? 2 : line > halves[0].end ? 1 : 0;
+  root.style.setProperty('--barwall', zone === 3 ? '#14213d' : zone === 1 && y < hero.y ? walls[0] : walls[zone]);
+  root.style.setProperty('--barink', ['var(--wine)', 'var(--pale)', 'var(--sea)', 'var(--pale)'][zone]);
+
+  // end credits: slide in from the side, rest beside the text, fade away
+  for (const d of drifts) {
+    if (calm.matches) break;
+    const edge = d.small ? .3 : .34;
+    const t = d.small ? clamp((y + vh - d.y) / (vh + d.h)) : clamp((y + vh * .8 - d.y) / (d.h + vh * .6));
+    const p = clamp((t - d.a) / (d.b - d.a)), into = ease(clamp(p / edge)), out = ease(clamp((p - 1 + edge) / edge));
+    d.el.style.opacity = (into * (1 - out)).toFixed(3);
+    d.el.style.transform = `translate(${(d.side * (1 - into) * (d.small ? 40 : 22)).toFixed(2)}vw,${(-out * 9).toFixed(2)}vh) scale(${(1 - out * .06).toFixed(3)})`;
+  }
+  if (!calm.matches && y < vh * 1.2) $('portrait').style.transform = `scale(${(1.08 - .08 * clamp(y / vh)).toFixed(4)})`;
 
   // hero: from the beads out to the whole painting
   const t = calm.matches ? 1 : ease(clamp((y - hero.y) / (hero.run * .82)));
