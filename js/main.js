@@ -100,7 +100,7 @@ $('menu').addEventListener('click', e => e.target.closest('a') && menu(false));
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('menu').classList.contains('open')) { menu(false); $('menuBtn').focus(); } });
 
 /* ---------- scroll: wall colour, hero, close-ups ---------- */
-let halves = [], crops = [], drifts = [], hero = {}, intro = {}, words = [], contactTop = 0, vh = 0, lastW = 0;
+let halves = [], crops = [], drifts = [], hero = {}, intro = {}, words = [], rolls = [], contactTop = 0, vh = 0, lastW = 0;
 const top = el => el.getBoundingClientRect().top + scrollY;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = t => t * t * (3 - 2 * t);
@@ -119,12 +119,15 @@ function measure() {
   halves[0].end = top(document.querySelector('.strand')) + vh * .15 + 34;
   const small = innerWidth <= 820;
   drifts = [...document.querySelectorAll('.drift')].map(el => {
-    const box = small ? el : el.parentElement, [a, b] = el.dataset.show.split(',').map(Number);
-    return { el, small, a: small ? 0 : a, b: small ? 1 : b, y: top(box), h: box.offsetHeight, side: el.classList.contains('l') ? -1 : 1 };
+    if (small) el.style.transform = '';
+    const box = small ? el : el.parentElement;
+    return { el, small, wait: el.dataset.show.startsWith('0,') ? 0 : .16, y: top(box), h: box.offsetHeight, side: el.classList.contains('l') ? -1 : 1 };
   });
 
   const st = $('intro').firstElementChild, mo = $('moon'), mx = mo.offsetLeft + mo.offsetWidth / 2, my = mo.offsetTop + mo.offsetHeight / 2;
   intro = { run: $('intro').offsetHeight - vh, k: Math.hypot(Math.max(mx, st.clientWidth - mx), Math.max(my, vh - my)) / (mo.offsetWidth / 2) * 1.04 };
+  rolls = small || calm.matches ? [] : [...document.querySelectorAll('.roll')].map(el => ({ el, y: top(el.parentElement), h: el.parentElement.offsetHeight }));
+  if (small) for (const el of document.querySelectorAll('.roll')) el.style.transform = '';
   words = [...document.querySelectorAll('.lit .word')].filter(e => e.offsetParent).map((el, i, a) => ({ el, i, n: a.length, y: top(el.closest('.lit')), h: el.closest('.lit').offsetHeight }));
 
   const w = $('window').clientWidth, h = $('window').clientHeight, ar = WORKS['chim-1'].px[0] / WORKS['chim-1'].px[1];
@@ -168,14 +171,23 @@ function paint() {
     root.style.setProperty('--p', p.toFixed(4));
     $('moon').style.transform = `scale(${(1 + (intro.k - 1) * e).toFixed(4)})`;
   }
+  // the text rolls a little slower than the page, so it keeps the paintings company
+  for (const r of rolls) { const o = y + vh / 2 - r.y - r.h / 2; if (Math.abs(o) < r.h) r.el.style.transform = `translateY(${(o * .4).toFixed(1)}px)`; }
   for (const w of words) w.el.style.opacity = calm.matches ? 1 : (.16 + .84 * clamp((y + vh * .82 - w.y) / (vh * .5 + w.h) * 1.25 * w.n - w.i)).toFixed(2);
 
   // end credits: slide in from the side, rest beside the text, fade away
+  // u = how many screens of this period have passed the middle of the window
   for (const d of drifts) {
     if (calm.matches) break;
-    const edge = d.small ? .3 : .34;
-    const t = d.small ? clamp((y + vh - d.y) / (vh + d.h)) : clamp((y + vh * .8 - d.y) / (d.h + vh * .6));
-    const p = clamp((t - d.a) / (d.b - d.a)), into = ease(clamp(p / edge)), out = ease(clamp((p - 1 + edge) / edge));
+    let into, out;
+    if (d.small) {
+      const t = clamp((y + vh - d.y) / (vh + d.h));
+      into = ease(clamp(t / .2)); out = ease(clamp((t - .84) / .16));
+    } else {
+      const u = (y + vh / 2 - d.y) / vh, len = d.h / vh;
+      into = ease(clamp((u - d.wait) / .3));                   // slide in
+      out = ease(clamp((u - (len - .3 + d.wait * .3)) / .26)); // rest, then fade
+    }
     d.el.style.opacity = (into * (1 - out)).toFixed(3);
     d.el.style.transform = `translate(${(d.side * (1 - into) * (d.small ? 40 : 22)).toFixed(2)}vw,${(-out * 9).toFixed(2)}vh) rotate(${(d.side * ((1 - into) * 9 - out * 4)).toFixed(2)}deg) scale(${(.9 + into * .1 - out * .08).toFixed(3)})`;
   }

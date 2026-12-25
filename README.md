@@ -16,6 +16,7 @@ Link straight to English with `?lang=en`.
 - **Biography timeline:** the `credits` section of `index.html`, one `<article class="era">` per period. `data-art` picks the paintings that drift past; they are there for mood and are not dated.
 - **Round close-ups:** `STRANDS` and `SCATTER` at the bottom of `js/works.js`.
 - **Animations:** `js/motion.js` and `css/motion.css`. Visitors can switch motion off in the footer, and it starts off for anyone whose device asks for less motion.
+- **Music:** `assets/music.mp3`, an original piece made for this site. Replace the file to change it; the volume is at the top of `js/sound.js`.
 - **Opening picture:** `assets/hai-xuan-cut.webp` is her photo with the room behind her removed. The beads around the moon are `RING` in `js/works.js`.
 - **Her red:** `#ef4e50`, set in `css/style.css`, on the sections in `index.html`, and on Hoa 8 in `js/works.js`.
 
